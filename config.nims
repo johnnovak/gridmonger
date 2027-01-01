@@ -65,6 +65,12 @@ proc setCommonCompileParams() =
   switch "out", exeName
   setCommand "c", "src/main"
 
+  # Workaround for a Nim 2.4 bug: the separate codegen process can't find the
+  # project file when it's set via `setCommand`. Must come after `setCommand`
+  # as that turns the option back on.
+  when (NimMajor, NimMinor) >= (2, 4):
+    switch "spawnCodegen", "off"
+
 proc createZip(zipName, srcPath: string, extraArgs = "") =
   exec fmt"zip -q -9 -r ""{zipName}"" ""{srcPath}"" {extraArgs}"
 
@@ -86,7 +92,10 @@ task debug, "debug build":
 
 task releaseNoStacktrace, "release build (no stacktrace)":
   --d:release
-  --app:gui
+  # On macOS, Nim 2.4+ would create an app bundle instead of a plain executable
+  # with `--app:gui`; we create our own bundle in the `packageMac` task.
+  if hostOS == "windows":
+    --app:gui
   setCommonCompileParams()
 
 
