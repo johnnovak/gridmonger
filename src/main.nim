@@ -2907,7 +2907,7 @@ proc updateWidgetStyles(a) =
 
   with a.theme.dialogStyle:
     cornerRadius      = d.getFloatOrDefault("corner-radius")
-    backgroundColor   = d.getColorOrDefault("background")
+    bgFillColor       = d.getColorOrDefault("background")
     titleBarBgColor   = d.getColorOrDefault("title.background")
     titleBarTextColor = d.getColorOrDefault("title.text")
 
@@ -3039,7 +3039,7 @@ proc updateWidgetStyles(a) =
   a.theme.notesListLevelSectionStyle = koi.getDefaultSectionHeaderStyle()
 
   with a.theme.notesListLevelSectionStyle:
-    backgroundColor = nlp.getColorOrDefault("level-section.background")
+    bgFillColor     = nlp.getColorOrDefault("level-section.background")
     label.color     = nlp.getColorOrDefault("level-section.text")
     triangleColor   = nlp.getColorOrDefault("level-section.text")
     separatorColor  = nlp.getColorOrDefault("section-separator")
@@ -3047,7 +3047,7 @@ proc updateWidgetStyles(a) =
   a.theme.notesListRegionSectionStyle = koi.getDefaultSubSectionHeaderStyle()
 
   with a.theme.notesListRegionSectionStyle:
-    backgroundColor = nlp.getColorOrDefault("region-section.background")
+    bgFillColor     = nlp.getColorOrDefault("region-section.background")
     label.color     = nlp.getColorOrDefault("region-section.text")
     triangleColor   = nlp.getColorOrDefault("region-section.text")
     separatorColor  = nlp.getColorOrDefault("section-separator")
