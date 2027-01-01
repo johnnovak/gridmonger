@@ -10963,22 +10963,22 @@ when not defined(DEBUG):
 # {{{ App events
 
 # {{{ handleFocusEvent()
-proc handleFocusEvent(event: AppEvent; a) =
+proc handleFocusEvent(a) =
   a.win.requestAttention
 
 # }}}
 # {{{ handleOpenFileEvent()
-proc handleOpenFileEvent(event: AppEvent; a) =
+proc handleOpenFileEvent(path: string; a) =
   closeDialog(a)
   returnToNormalMode(a)
-  openMap(event.path, a)
+  openMap(path, a)
   # TODO not needed on macOS at least
 #  a.win.restore
   a.win.focus
 
 # }}}
 # {{{ handleAutoSaveEvent()
-proc handleAutoSaveEvent(event: AppEvent; a) =
+proc handleAutoSaveEvent(a) =
   if a.doc.undoManager.isModified:
     var path = if a.doc.path == "": a.doc.lastSavePath
                else: a.doc.path
@@ -10989,21 +10989,25 @@ proc handleAutoSaveEvent(event: AppEvent; a) =
     saveMap(path, autosave=true, createBackup=true, a)
 
 # }}}
-# {{{ handleVersionUpdateEvent()
-proc handleVersionUpdateEvent(event: AppEvent; a) =
-  a.latestVersion     = event.versionInfo
-  a.versionFetchError = event.error
+# {{{ handleVersionFetchedEvent()
+proc handleVersionFetchedEvent(v: VersionInfo; a) =
+  a.latestVersion     = v.some
+  a.versionFetchError = CatchableError.none
 
-  if a.latestVersion.isSome:
-    let v = a.latestVersion.get
-    if v.version > AppVersion and a.dialogs.activeDialog != dlgAbout:
-      setWarningMessage(
-        "Good news! A more recent version of Gridmonger is available: " &
-        fmt"v{v.version} — {v.message}",
-        icon=IconMug,
-        keepStatusMessage=true, timeout=initDuration(seconds = 7),
-        overwrite=false, a=a
-      )
+  if v.version > AppVersion and a.dialogs.activeDialog != dlgAbout:
+    setWarningMessage(
+      "Good news! A more recent version of Gridmonger is available: " &
+      fmt"v{v.version} — {v.message}",
+      icon=IconMug,
+      keepStatusMessage=true, timeout=initDuration(seconds = 7),
+      overwrite=false, a=a
+    )
+
+# }}}
+# {{{ handleVersionFetchFailedEvent()
+proc handleVersionFetchFailedEvent(error: CatchableError; a) =
+  a.latestVersion     = VersionInfo.none
+  a.versionFetchError = error.some
 
 # }}}
 
@@ -11011,7 +11015,7 @@ proc handleVersionUpdateEvent(event: AppEvent; a) =
 proc dropCb(window: Window, paths: PathDropInfo) =
   if paths.len > 0:
     let path = paths.items.toSeq[0]
-    handleOpenFileEvent(AppEvent(kind: aeOpenFile, path: $path), g_app)
+    handleOpenFileEvent($path, g_app)
 
 # }}}
 
@@ -11051,10 +11055,15 @@ proc main() =
     when defined(macosx):
       sleep(80)
 
+      var openedFile = string.none
       let event = appEvents.tryRecv()
-      if event.isSome and event.get.kind == aeOpenFile:
-        initApp(configFile, mapFile=event.get.path.some, winCfg,
-                hideSplash=true, a)
+      if event.isSome:
+        case event.get
+        of OpenMapFile(path): openedFile = path.some
+        else: discard
+
+      if openedFile.isSome:
+        initApp(configFile, mapFile=openedFile, winCfg, hideSplash=true, a)
       else:
         initApp(configFile, mapFile, winCfg, a=a)
 
@@ -11099,12 +11108,12 @@ proc main() =
       # Handle app events
       let event = appEvents.tryRecv()
       if event.isSome:
-        let event = event.get
-        case event.kind
-        of aeFocus:         handleFocusEvent(event, a)
-        of aeOpenFile:      handleOpenFileEvent(event, a)
-        of aeAutoSave:      handleAutoSaveEvent(event, a)
-        of aeVersionUpdate: handleVersionUpdateEvent(event, a)
+        case event.get
+        of FocusApp:                  handleFocusEvent(a)
+        of OpenMapFile(path):         handleOpenFileEvent(path, a)
+        of AutoSaveMap:               handleAutoSaveEvent(a)
+        of VersionFetched(version):   handleVersionFetchedEvent(version, a)
+        of VersionFetchFailed(error): handleVersionFetchFailedEvent(error, a)
 
         koi.setFramesLeft()
 

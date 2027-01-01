@@ -45,7 +45,7 @@ proc autoSaver() {.thread.} =
 
     if timeout != DurationZero:
       if getMonoTime() - t0 > timeout:
-        sendAppEvent(AppEvent(kind: aeAutoSave))
+        sendAppEvent(AutoSaveMap())
         t0 = getMonoTime()
 
     sleep(100)
@@ -90,7 +90,7 @@ proc versionFetcher() {.thread.} =
     case msg
     of vfkFetch:
       var
-        event     = AppEvent(kind: aeVersionUpdate)
+        lastError = CatchableError(msg: "Empty or invalid version information")
         response  = ""
         triesLeft = NumTries
 
@@ -100,23 +100,28 @@ proc versionFetcher() {.thread.} =
           response = client.getContent(LatestVersionUrl)
           break
         except CatchableError as e:
-          event.error = cast[CatchableError](e[]).some
+          lastError = cast[CatchableError](e[])
         finally:
           client.close
 
         sleep(RetryIntervalMs)
         dec(triesLeft)
 
+      var versionInfo = VersionInfo.none
+
       if response != "":
         try:
           let parts = response.split("|")
-          event.versionInfo = VersionInfo(
+          versionInfo = VersionInfo(
             version: parseVersion(parts[0]),
             message: parts[1]
           ).some
         except: discard
 
-      sendAppEvent(event)
+      sendAppEvent(
+        if versionInfo.isSome: VersionFetched(versionInfo: versionInfo.get)
+        else:                  VersionFetchFailed(error: lastError)
+      )
 
 # }}}
 

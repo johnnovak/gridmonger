@@ -1,6 +1,5 @@
 import std/hashes
 import std/math
-import std/options
 import std/sets
 import std/strformat
 import std/strutils
@@ -529,17 +528,13 @@ type
 # {{{ App events
 
 type
-  AppEventKind* = enum
-    aeFocus, aeOpenFile, aeAutoSave, aeVersionUpdate
-
   AppEvent* = object
-    case kind*: AppEventKind
-    of aeOpenFile:
-      path*: string
-    of aeVersionUpdate:
-      versionInfo*: Option[VersionInfo]
-      error*:       Option[CatchableError]
-    else: discard
+    case
+    of FocusApp:           discard
+    of OpenMapFile:        path*: string
+    of AutoSaveMap:        discard
+    of VersionFetched:     versionInfo*: VersionInfo
+    of VersionFetchFailed: error*: CatchableError
 
   VersionInfo* = object
     version*: Version

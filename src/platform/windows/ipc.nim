@@ -12,6 +12,10 @@ import ../../common
 const
   MaxPathLen = 32768
 
+  # Message types (first byte of the message)
+  MsgFocus    = 0'u8
+  MsgOpenFile = 1'u8
+
 var
   g_pipe: Handle
   g_overlapped = Overlapped()
@@ -62,14 +66,14 @@ proc sendMessage(numBytes: int32) =
 # }}}
 # {{{ sendFocusMessage()
 proc sendFocusMessage() =
-  g_buffer[0] = aeFocus.byte
+  g_buffer[0] = MsgFocus
   sendMessage(numBytes=1)
 
 # }}}
 # {{{ sendOpenFileMessage()
 proc sendOpenFileMessage(path: string) =
   var path = path.substr(0, MaxPathLen-1)
-  g_buffer[0] = aeOpenFile.byte
+  g_buffer[0] = MsgOpenFile
   cast[ptr int16](g_buffer[1].addr)[] = path.len.int16
   copyMem(g_buffer[3].addr, path[0].addr, path.len)
 
@@ -102,19 +106,16 @@ proc tryRecv(): Option[AppEvent] =
     # echo fmt"Error getting overlapped result, error code: {GetLastError()}"
     discard
   else:
-    let eventKind = cast[AppEventKind](g_buffer[0])
-    var event = AppEvent(kind: eventKind)
-
-    case event.kind
-    of aeFocus: discard
-    of aeOpenFile:
+    case g_buffer[0]
+    of MsgFocus:
+      result = FocusApp().some
+    of MsgOpenFile:
       let length = cast[ptr int16](g_buffer[1].addr)[]
-      event.path = newString(length)
-      copyMem(event.path[0].addr, g_buffer[3].addr, length)
+      var path = newString(length)
+      copyMem(path[0].addr, g_buffer[3].addr, length)
+      result = OpenMapFile(path: path).some
     else:
-      echo fmt"Unexpected event: {event}"
-
-    result = event.some
+      echo fmt"Unexpected message type: {g_buffer[0]}"
 
 # }}}
 # {{{ eventPoller()

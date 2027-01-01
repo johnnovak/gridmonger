@@ -10,7 +10,7 @@ proc macFileOpener() {.thread.} =
   while true:
     let filenames = glfw.getCocoaOpenedFilenames()
     if filenames.len > 0:
-      sendAppEvent(AppEvent(kind: aeOpenFile, path: filenames[0]))
+      sendAppEvent(OpenMapFile(path: filenames[0]))
     sleep(100)
 
 proc init*() =
