@@ -963,17 +963,14 @@ type
     updateShadowImage:   bool
 
 
-  QuickRefItemKind = enum
-    qkShortcut, qkKeyShortcuts, qkCustomShortcuts, qkDescription, qkSeparator
-
   QuickRefItem = object
     sepa: char
-    case kind: QuickRefItemKind
-    of qkShortcut:        shortcut:        AppShortcut
-    of qkKeyShortcuts:    keyShortcuts:    seq[KeyShortcut]
-    of qkCustomShortcuts: customShortcuts: seq[string]
-    of qkDescription:     description:     string
-    of qkSeparator:       discard
+    case
+    of ShortcutItem:        shortcut:        AppShortcut
+    of KeyShortcutsItem:    keyShortcuts:    seq[KeyShortcut]
+    of CustomShortcutsItem: customShortcuts: seq[string]
+    of DescriptionItem:     description:     string
+    of SeparatorItem:       discard
 
 
 var g_app: AppContext
@@ -984,27 +981,27 @@ using a: var AppContext
 # {{{ Quick keyboard reference definitions
 
 proc sc(sc: AppShortcut): QuickRefItem =
-  QuickRefItem(kind: qkShortcut, shortcut: sc)
+  ShortcutItem(shortcut: sc)
 
 proc sc(sc: seq[AppShortcut], sepa = '/'; a): QuickRefItem =
   let shortcuts = collect:
     for s in sc: a.keys.shortcuts[s][0]
 
-  QuickRefItem(kind: qkKeyShortcuts, keyShortcuts: shortcuts, sepa: sepa)
+  KeyShortcutsItem(keyShortcuts: shortcuts, sepa: sepa)
 
 proc sc(sc: KeyShortcut): QuickRefItem =
-  QuickRefItem(kind: qkKeyShortcuts, keyShortcuts: @[sc])
+  KeyShortcutsItem(keyShortcuts: @[sc])
 
 proc sc(sc: seq[KeyShortcut], sepa = '/'): QuickRefItem =
-  QuickRefItem(kind: qkKeyShortcuts, keyShortcuts: sc, sepa: sepa)
+  KeyShortcutsItem(keyShortcuts: sc, sepa: sepa)
 
 proc csc(s: seq[string]): QuickRefItem =
-  QuickRefItem(kind: qkCustomShortcuts, customShortcuts: s)
+  CustomShortcutsItem(customShortcuts: s)
 
 proc desc(s: string): QuickRefItem =
-  QuickRefItem(kind: qkDescription, description: s)
+  DescriptionItem(description: s)
 
-const QuickRefSepa = QuickRefItem(kind: qkSeparator)
+const QuickRefSepa = SeparatorItem()
 
 # {{{ mkQuickRefGeneral()
 func mkQuickRefGeneral(a): seq[seq[QuickRefItem]] =
@@ -9929,9 +9926,9 @@ proc renderQuickReference(x, y, w, h: float; a) =
     vg.setFont(14, "sans-bold")
 
     for item in items:
-      case item.kind
-      of qkShortcut:
-        let shortcuts = a.keys.shortcuts[item.shortcut]
+      case item
+      of ShortcutItem(appShortcut):
+        let shortcuts = a.keys.shortcuts[appShortcut]
         heightInc = 0.0
         var ys = y
         for sc in shortcuts:
@@ -9943,13 +9940,13 @@ proc renderQuickReference(x, y, w, h: float; a) =
         if shortcuts.len > 1: heightInc += SepaHeight
         x += colWidth
 
-      of qkKeyShortcuts:
+      of KeyShortcutsItem(keyShortcuts):
         var sx = x
-        for idx, sc in item.keyShortcuts:
+        for idx, sc in keyShortcuts:
           let shortcut = sc.toStr
           var xa = renderCommand(sx, y, shortcut,
                                  commandBgColor, commandTextColor, a)
-          if idx < item.keyShortcuts.high:
+          if idx < keyShortcuts.high:
             sx += xa + 13
             vg.fillColor(textColor)
             xa = vg.text(round(sx), round(y), $item.sepa)
@@ -9957,12 +9954,12 @@ proc renderQuickReference(x, y, w, h: float; a) =
         x += colWidth
         heightInc = RowHeight
 
-      of qkCustomShortcuts:
+      of CustomShortcutsItem(customShortcuts):
         var sx = x
-        for idx, shortcut in item.customShortcuts:
+        for idx, shortcut in customShortcuts:
           var xa = renderCommand(sx, y, shortcut,
                                  commandBgColor, commandTextColor, a)
-          if idx < item.customShortcuts.high:
+          if idx < customShortcuts.high:
             sx += xa + 13
             vg.fillColor(textColor)
             xa = vg.text(round(sx), round(y), $item.sepa)
@@ -9971,13 +9968,13 @@ proc renderQuickReference(x, y, w, h: float; a) =
         heightInc = RowHeight
 
 
-      of qkDescription:
+      of DescriptionItem(description):
         vg.fillColor(textColor)
-        discard vg.text(round(x), round(y), item.description)
+        discard vg.text(round(x), round(y), description)
         x = x0
         y += heightInc
 
-      of qkSeparator:
+      of SeparatorItem:
         y += SepaHeight
 
 
