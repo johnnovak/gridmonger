@@ -19,13 +19,10 @@ elif defined(macosx):
 
 # {{{ Auto-saver
 type
-  AutoSaverMsgKind = enum
-    askMapSaved, askSetTimeout
-
   AutoSaverMsg* = object
-    case kind*: AutoSaverMsgKind
-    of askMapSaved:   discard
-    of askSetTimeout: timeout*: Duration
+    case
+    of MapSaved:   discard
+    of SetTimeout: timeout*: Duration
 
 var
   g_autoSaverCh:  Channel[AutoSaverMsg]
@@ -40,10 +37,10 @@ proc autoSaver() {.thread.} =
   while true:
     let (dataAvailable, msg) = g_autoSaverCh.tryRecv
     if dataAvailable:
-      case msg.kind
-      of askMapSaved: t0 = getMonoTime()
-      of askSetTimeout:
-        timeout = msg.timeout
+      case msg
+      of MapSaved: t0 = getMonoTime()
+      of SetTimeout(newTimeout):
+        timeout = newTimeout
         t0 = getMonoTime()
 
     if timeout != DurationZero:
@@ -57,17 +54,17 @@ proc autoSaver() {.thread.} =
 
 # {{{ updateLastSavedTime*()
 proc updateLastSavedTime*() =
-  g_autoSaverCh.send(AutoSaverMsg(kind: askMapSaved))
+  g_autoSaverCh.send(MapSaved())
 
 # }}}
 # {{{ setAutoSaveTimeout*()
 proc setAutoSaveTimeout*(timeout: Duration) =
-  g_autoSaverCh.send(AutoSaverMsg(kind: askSetTimeout, timeout: timeout))
+  g_autoSaverCh.send(SetTimeout(timeout: timeout))
 
 # }}}
 # {{{ disableAutoSave*()
 proc disableAutoSave*() =
-  g_autoSaverCh.send(AutoSaverMsg(kind: askSetTimeout, timeout: DurationZero))
+  g_autoSaverCh.send(SetTimeout(timeout: DurationZero))
 
 # }}}
 
