@@ -2789,9 +2789,9 @@ proc updateWidgetStyles(a) =
     label          = labelStyle.deepCopy
     label.padHoriz = 8.0
 
-    itemListCornerRadius     = buttonCornerRadius
-    itemBackgroundColorHover = w.getColorOrDefault("background.active")
-    itemListFillColor        = dd.getColorOrDefault("item-list-background")
+    itemListCornerRadius = buttonCornerRadius
+    itemBgFillColorHover = w.getColorOrDefault("background.active")
+    itemListFillColor    = dd.getColorOrDefault("item-list-background")
 
     item.color        = cfg.getColorOrDefault("ui.dialog.label")
     item.colorHover   = w.getColorOrDefault("foreground.active")
@@ -2887,9 +2887,9 @@ proc updateWidgetStyles(a) =
     trackFillColorHover   = w.getColorOrDefault("background.hover")
     trackFillColorDown    = trackFillColor
 
-    sliderColor           = w.getColorOrDefault("background.active")
-    sliderColorHover      = sliderColor
-    sliderColorDown       = sliderColor
+    sliderFillColor       = w.getColorOrDefault("background.active")
+    sliderFillColorHover  = sliderFillColor
+    sliderFillColorDown   = sliderFillColor
 
     label = labelStyle.deepCopy
     label.align = haCenter
@@ -2903,10 +2903,10 @@ proc updateWidgetStyles(a) =
   let d = cfg.getObjectOrEmpty("ui.dialog")
 
   with a.theme.dialogStyle:
-    cornerRadius      = d.getFloatOrDefault("corner-radius")
-    bgFillColor       = d.getColorOrDefault("background")
-    titleBarBgColor   = d.getColorOrDefault("title.background")
-    titleBarTextColor = d.getColorOrDefault("title.text")
+    cornerRadius        = d.getFloatOrDefault("corner-radius")
+    bgFillColor         = d.getColorOrDefault("background")
+    titleBarBgFillColor = d.getColorOrDefault("title.background")
+    titleBarTextColor   = d.getColorOrDefault("title.text")
 
     outerBorderColor  = d.getColorOrDefault("outer-border.color")
     innerBorderColor  = d.getColorOrDefault("inner-border.color")
@@ -2973,7 +2973,7 @@ proc updateWidgetStyles(a) =
     itemListCornerRadius     = buttonCornerRadius
     itemListPadHoriz         = 10.0
     itemListFillColor        = ld.getColorOrDefault("item-list-background")
-    itemBackgroundColorHover = w.getColorOrDefault("background.active")
+    itemBgFillColorHover     = w.getColorOrDefault("background.active")
 
     var ss = koi.getDefaultShadowStyle()
     ss.color = ld.getColorOrDefault("shadow.color")
@@ -9218,7 +9218,7 @@ proc renderNotesListPane(x, y, w, h: float; a) =
 
 var ThemeEditorScrollViewStyle = koi.getDefaultScrollViewStyle()
 with ThemeEditorScrollViewStyle:
-  vertScrollBarWidth      = 14.0
+  scrollBarWidth          = 14.0
   scrollBarStyle.thumbPad = 4.0
 
 var ThemeEditorSliderStyle = koi.getDefaultSliderStyle()
