@@ -12,7 +12,7 @@
 
 ## Build instructions
 
-Requires [Nim](https://nim-lang.org/) 2.2.4
+Requires [Nim](https://nim-lang.org/) 2.4.4
 
 ### Dependencies
 
