@@ -24,7 +24,10 @@ import std/unicode
 
 # Libraries
 import glad/gl
-import glfw
+from glfw import DefaultOpenglWindowConfig, IconImageObj, PathDropInfo, Window,
+                 `icons=`, `pos=`, `size=`, `title=`, destroy, focused,
+                 framebufferSize, getProcAddress, isKeyDown, items, len,
+                 mouseButtonDown, newWindow, shouldClose, show, size, workArea
 
 import koi
 from koi/utils import lerp, invLerp, remap
@@ -10425,13 +10428,13 @@ proc renderFrameSplash(a) =
           dt > initDuration(seconds = a.prefs.splashTimeoutSecs)
         else: false
 
-      w.isKeyDown(keyEscape) or
-      w.isKeyDown(keySpace) or
-      w.isKeyDown(keyEnter) or
-      w.isKeyDown(keyKpEnter) or
-      w.mouseButtonDown(mbLeft) or
-      w.mouseButtonDown(mbRight) or
-      w.mouseButtonDown(mbMiddle) or autoClose
+      w.isKeyDown(glfw.keyEscape) or
+      w.isKeyDown(glfw.keySpace) or
+      w.isKeyDown(glfw.keyEnter) or
+      w.isKeyDown(glfw.keyKpEnter) or
+      w.mouseButtonDown(glfw.mbLeft) or
+      w.mouseButtonDown(glfw.mbRight) or
+      w.mouseButtonDown(glfw.mbMiddle) or autoClose
 
   if shouldCloseSplash(a):
     closeSplash(a)
@@ -10458,9 +10461,9 @@ proc createSplashWindow(mousePassthrough: bool = false; a) =
   when defined(windows):
     cfg.hideFromTaskbar = true
   else:
-    cfg.version = glv32
+    cfg.version = glfw.glv32
     cfg.forwardCompat = true
-    cfg.profile = opCoreProfile
+    cfg.profile = glfw.opCoreProfile
 
   s.win = newWindow(cfg)
   s.win.title = "Gridmonger Splash Image"
