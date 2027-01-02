@@ -5,7 +5,9 @@ on:
   workflow_dispatch:
 
 env:
-  NIM_VERSION: binary:2.2.4
+  # Nim 2.4.4. This is a direct link because `binary:2.4.4` needs a `python`
+  # command to find the download, and the macOS runners only have `python3`.
+  NIM_VERSION: nightly:https://github.com/nim-lang/nightlies/releases/tag/2026-12-14-version-2-4-fb70e19b9ad56e973408e95ddbf90eced9c41ce9
 
 jobs:
   build-manual:
@@ -52,7 +54,7 @@ jobs:
   build-release-mac:
     name:    Build macOS release package
     needs:   build-manual
-    runs-on: macOS-13
+    runs-on: macos-26-intel
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
